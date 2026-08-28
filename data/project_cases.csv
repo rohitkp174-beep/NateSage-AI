@@ -1,0 +1,62 @@
+case_id,symptom,topology_note,show_outputs,expected_fault,osi_layer,concept_tag,severity
+NET-001,PC1 cannot reach Server1 in VLAN 30,PC1 is in VLAN 10; Server1 is in VLAN 30; router-on-a-stick is used,"Gi0/0.10 is up, line protocol is up
+Gi0/0.30 is administratively down, line protocol is down",Router sub-interface for VLAN 30 is administratively down,Layer 3,Inter-VLAN Routing,High
+NET-002,PC receives an IP address but cannot reach the default gateway,PC is connected to the access switch in VLAN 20,"ipconfig: IP 192.168.20.25/24, Gateway 192.168.30.1
+show vlan brief: VLAN 20 active",Default gateway configured on PC is outside the VLAN subnet,Layer 3,Default Gateway,High
+NET-003,Clients receive APIPA addresses instead of DHCP addresses,Clients are connected to VLAN 40; DHCP server is reachable through the router,"show ip dhcp binding: no bindings
+show interfaces Gi0/0.40: up/up
+ipconfig: 169.254.10.22",DHCP scope or DHCP relay configuration is missing for VLAN 40,Layer 3,DHCP,High
+NET-004,Two routers do not form an OSPF neighbor relationship,R1 and R2 are directly connected on the 10.0.0.0/30 network,"R1: show ip ospf neighbor: no neighbors
+R1 Gi0/0: 10.0.0.1/30
+R2 Gi0/0: 10.0.0.2/30",OSPF is not enabled for the connected interface/network,Layer 3,OSPF,High
+NET-005,Ping to an internal server is blocked even though routing is working,Client VLAN reaches the router; an ACL is applied inbound on the SVI,"show access-lists: deny ip 192.168.50.0 0.0.0.255 host 192.168.10.20
+show ip interface vlan 50: access-group applied inbound",ACL explicitly denies traffic from the client subnet to the server,Layer 3/4,ACL,High
+NET-006,Inside clients can access internal networks but cannot reach the internet,NAT overload is expected on the edge router,"show ip nat translations: empty
+show run: ip nat inside present; ip nat outside present; no ip nat inside source rule",PAT/NAT overload rule is missing,Layer 3,NAT,High
+NET-007,Devices in different switches cannot communicate across VLAN 20,Two switches are connected by a trunk link,"show interfaces trunk: VLANs allowed on trunk: 10,30
+show vlan brief: VLAN 20 active",VLAN 20 is not allowed on the trunk,Layer 2,VLAN Trunking,High
+NET-008,A PC in VLAN 10 cannot communicate with another PC in VLAN 10,Both PCs connect to the same access switch,"show vlan brief: Fa0/5 in VLAN 20
+show interfaces Fa0/5 switchport: Access Mode VLAN: 20",PC port is assigned to the wrong access VLAN,Layer 2,VLAN Assignment,Medium
+NET-009,DNS name resolution fails but direct IP ping works,Clients use an internal DNS server at 192.168.60.10,"ping 192.168.60.10: success
+nslookup server.example.local: server unavailable
+ipconfig /all: DNS Server 192.168.60.99",Clients are configured with the wrong DNS server address,Layer 3/7,DNS,Medium
+NET-010,Static route exists but remote network is still unreachable,R1 connects to R2; remote LAN is behind R2,"show ip route: no route to 172.16.20.0/24
+show run: ip route 172.16.30.0 255.255.255.0 10.0.0.2",Static route points to the wrong destination network,Layer 3,Static Routing,High
+NET-011,A switch port shuts down after connecting an unauthorized device,Port security is configured on the access interface,"show interfaces Fa0/8 status: err-disabled
+show port-security interface Fa0/8: security violation count 1",Port-security violation placed the interface into err-disabled state,Layer 2,Port Security,High
+NET-012,PC cannot obtain network connectivity after connecting to a switch port,Access port should connect the PC to VLAN 30,"show interfaces Fa0/12 status: disabled
+show interfaces Fa0/12: administratively down",Access interface is administratively shut down,Layer 1/2,Interface Status,Medium
+NET-013,Router has a route but packets are dropped at the next hop,R1 forwards traffic toward R2 over a point-to-point link,"show ip route 10.20.30.0: via 10.0.1.2
+ping 10.0.1.2: timeout
+show interfaces Gi0/1: line protocol down",Next-hop interface/link is down,Layer 1/2,Interface/Link Failure,High
+NET-014,A trunk link is up but native VLAN mismatch warnings appear,Two switches use an 802.1Q trunk,"show interfaces trunk: SW1 native VLAN 99
+SW2 native VLAN 1",Native VLAN is configured differently on the two trunk endpoints,Layer 2,Trunk Native VLAN,Medium
+NET-015,DHCP clients receive addresses from the wrong network,Two DHCP pools exist on the router,"show ip dhcp binding: 10.10.20.15
+show run: pool VLAN10 network 10.10.20.0 255.255.255.0",DHCP pool network does not match the intended VLAN subnet,Layer 3,DHCP Pool,High
+NET-016,A server is reachable from one subnet but not another,Server is connected to VLAN 70; inter-VLAN routing is enabled,"show ip interface vlan 70: 192.168.70.1/24
+show access-lists: deny ip 192.168.10.0 0.0.0.255 host 192.168.70.10",ACL blocks traffic from the affected source subnet,Layer 3/4,ACL,High
+NET-017,Wireless clients connect to the SSID but cannot access the network,AP uplink connects to a switch port intended for the wireless VLAN,"show interfaces Gi0/2 switchport: Administrative Mode access
+show vlan brief: VLAN 80 active",AP uplink is configured as an access port instead of the required trunk,Layer 2,Wireless VLAN,High
+NET-018,A router interface has an IP address but the connected network is unreachable,Interface is intended to provide the gateway for VLAN 90,show ip interface brief: Gi0/0.90 192.168.90.1 administratively down,Gateway sub-interface is shutdown,Layer 3,Router Sub-interface,High
+NET-019,OSPF neighbor is stuck in INIT state,R1 and R2 are on the same broadcast segment,"show ip ospf neighbor: 10.0.2.2 INIT
+show ip ospf interface: network type BROADCAST",OSPF neighbor communication is incomplete on the segment,Layer 3,OSPF Neighbor,High
+NET-020,Internet access fails after NAT was configured,Inside users connect through an edge router,"show ip nat statistics: Inside interfaces 1; Outside interfaces 0
+show run interface Gi0/1: ip nat inside",The external interface is incorrectly marked as NAT inside instead of outside,Layer 3,NAT Interface,High
+NET-021,A switch learns no MAC addresses on an active access port,PC is connected to Fa0/18,"show interfaces Fa0/18 status: connected
+show mac address-table interface Fa0/18: no entries",Expected endpoint traffic is not being learned on the port,Layer 2,MAC Learning,Medium
+NET-022,A host can ping its gateway but cannot reach a remote subnet,Gateway is reachable and remote routing is expected,"show ip route: remote subnet not present
+show ip protocols: no dynamic routing configured",Router has no route to the remote subnet,Layer 3,Routing Table,High
+NET-023,HSRP standby router does not become active when expected,Two routers provide a redundant default gateway,"show standby brief: R1 Active, R2 Standby
+R1 priority 120; R2 priority 110",HSRP priority/preemption configuration does not match the intended active router,Layer 3,HSRP,Medium
+NET-024,IPv6 host cannot reach its IPv6 gateway,Host and router are connected on the same IPv6 LAN,"show ipv6 interface brief: Gi0/0 up/up
+show ipv6 interface Gi0/0: IPv6 forwarding disabled",IPv6 routing/forwarding is disabled on the router,Layer 3,IPv6 Routing,High
+NET-025,A port remains in blocking state and expected VLAN traffic does not pass,Two switches have redundant Layer 2 links,show spanning-tree vlan 10: Fa0/24 Alternate Blocking,STP selected the redundant path as blocking to prevent a loop,Layer 2,STP,Medium
+NET-026,A switch does not learn VLAN 60 from the distribution switch,VLAN 60 should be propagated through the trunk,"show interfaces trunk: VLANs allowed 10,20,30
+show vlan brief: VLAN 60 absent",VLAN 60 is missing from the allowed VLAN list,Layer 2,VLAN Trunking,High
+NET-027,A router receives a DHCP request but the client gets no address,DHCP server is on another subnet,"show run interface Gi0/0.110: no ip helper-address
+show ip dhcp relay information trusted: none",DHCP relay/helper address is missing,Layer 3,DHCP Relay,High
+NET-028,A web server is reachable by IP but not through its public address,Static NAT is expected for the internal web server,show ip nat translations: no static mapping for 203.0.113.10,Static NAT mapping for the server is missing,Layer 3,Static NAT,High
+NET-029,A switch management IP cannot be reached from the management subnet,Switch management uses an SVI,"show ip interface brief: Vlan99 192.168.99.2 up/up
+show run: no ip default-gateway",Layer-2 switch has no default gateway configured for remote management,Layer 3,Switch Management,Medium
+NET-030,A router cannot discover a directly connected Cisco neighbor,Two Cisco devices are directly connected,"show cdp neighbors: no entries
+show cdp interface: CDP disabled on Gi0/1",CDP is disabled on the interface,Layer 2,CDP,Low
